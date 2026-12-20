@@ -1,5 +1,37 @@
 'use strict'
 const $=s=>document.querySelector(s)
+function setupMetrics(){
+ const toggle=$('#privacy')
+ try{
+  const blocked=navigator.doNotTrack==='1'||navigator.globalPrivacyControl
+  const id=()=>crypto.randomUUID().replaceAll('-','')
+  const source=new URLSearchParams(location.search).get('from')
+  const channel=['bilibili','xiaohongshu','github'].includes(source)?source:source?'other':document.referrer.startsWith('https://github.com/')?'github':'direct'
+  const disabled=()=>blocked||localStorage.getItem('anilink:disabled')==='1'
+  function send(kind,tag=''){
+   try{
+    if(disabled())return
+    const uid=localStorage.getItem('anilink:web')||id()
+    localStorage.setItem('anilink:web',uid)
+    const body=JSON.stringify({src:'web',id:uid,channel,ver:'1.0.0',rows:[[id(),Math.floor(Date.now()/1000),kind,tag,0]]})
+    const url='https://stats.aniheat.dev/v1/events'
+    if(!navigator.sendBeacon?.(url,body))fetch(url,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})
+   }catch{}
+  }
+  const sync=()=>toggle.textContent=blocked?'已遵循浏览器隐私设置':disabled()?'开启统计':'关闭统计'
+  toggle.disabled=!!blocked
+  toggle.onclick=()=>{
+   localStorage.setItem('anilink:disabled',disabled()?'0':'1')
+   localStorage.removeItem('anilink:web')
+   sync()
+  }
+  sync()
+  document.querySelectorAll('.cta').forEach((a,i)=>a.addEventListener('click',()=>send('download',i?'bottom':'top')))
+  send('view')
+  return send
+ }catch{toggle.hidden=true;return ()=>{}}
+}
+const metric=setupMetrics()
 const quiz=[
  [10014,'阿尼亚',10,'芙莉莲',['食物偏好','同声优','生日缘分','名字组合'],[1],'两人的日语配音都是种崎敦美。'],
  ['w1529','孤独摇滚！','w1742','葬送的芙莉莲',['同动画公司','共同 UP','同导演','相同地点'],[2],'两部动画的第一季都由斋藤圭一郎执导。'],
@@ -19,6 +51,7 @@ function draw(){
   button.textContent=title
   button.onclick=()=>{
    const ok=valid.includes(i)
+   metric('trial',ok?'right':'wrong')
    points+=Number(ok)
    streak=ok?streak+1:0
    $('#score').textContent=streak+' 连对'

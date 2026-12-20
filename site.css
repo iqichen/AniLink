@@ -67,3 +67,4 @@ small{font-size:13px}.demo{margin:27px auto 0;max-width:390px;font-size:14px}.ba
 .stage button{padding:2px 5px}.story b{display:block}.details{display:block;text-align:center;margin:44px auto 0}.details img{width:54%;margin-bottom:18px}
 }
 @media(max-width:370px){nav{gap:9px;font-size:12px}.brand{font-size:22px}.tools{gap:6px}.stage button{font-size:10px}}
+#privacy{background:none;border:0;text-decoration:underline;color:var(--pop)}
