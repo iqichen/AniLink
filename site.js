@@ -4,29 +4,32 @@ function setupMetrics(){
  const toggle=$('#privacy')
  try{
   const blocked=navigator.doNotTrack==='1'||navigator.globalPrivacyControl
-  const id=()=>crypto.randomUUID().replaceAll('-','')
+  localStorage.removeItem('anilink:web')
   const source=new URLSearchParams(location.search).get('from')
   const channel=['bilibili','xiaohongshu','github'].includes(source)?source:source?'other':document.referrer.startsWith('https://github.com/')?'github':'direct'
   const disabled=()=>blocked||localStorage.getItem('anilink:disabled')==='1'
-  function send(kind,tag=''){
+  function send(kind,tag='',fields={}){
    try{
     if(disabled())return
-    const uid=localStorage.getItem('anilink:web')||id()
-    localStorage.setItem('anilink:web',uid)
-    const body=JSON.stringify({src:'web',id:uid,channel,ver:'1.0.0',rows:[[id(),Math.floor(Date.now()/1000),kind,tag,0]]})
-    const url='https://stats.aniheat.dev/v1/events'
-    if(!navigator.sendBeacon?.(url,body))fetch(url,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})
+    const body=JSON.stringify({src:'web',channel,ver:'1.0.0',rows:[{event:crypto.randomUUID().replaceAll('-',''),ts:Math.floor(Date.now()/1000),kind,tag,...fields}]})
+    fetch('https://stats.aniheat.dev/v2/events',{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})
    }catch{}
   }
   const sync=()=>toggle.textContent=blocked?'已遵循浏览器隐私设置':disabled()?'开启统计':'关闭统计'
   toggle.disabled=!!blocked
   toggle.onclick=()=>{
    localStorage.setItem('anilink:disabled',disabled()?'0':'1')
-   localStorage.removeItem('anilink:web')
    sync()
   }
   sync()
   document.querySelectorAll('.cta').forEach((a,i)=>a.addEventListener('click',()=>send('download',i?'bottom':'top')))
+  document.addEventListener('click',e=>{
+   const a=e.target.closest('a')
+   if(!a||a.matches('.cta'))return
+   const href=a.getAttribute('href')
+   const tag=href==='#atlas'?'atlas':href==='#play'?'play':href==='./'?'home':href==='art/atlas.jpg'?'image':href.endsWith('/issues')?'feedback':href.includes('/releases/')?'release':href.endsWith('/AniLink')?'github':'series'
+   send('click',tag)
+  })
   send('view')
   return send
  }catch{toggle.hidden=true;return ()=>{}}
@@ -51,7 +54,9 @@ function draw(){
   button.textContent=title
   button.onclick=()=>{
    const ok=valid.includes(i)
-   metric('trial',ok?'right':'wrong')
+   const key=label=>({'同声优':'voice','食物偏好':'food','生日缘分':'birthday','名字组合':'names','同动画公司':'company','共同 UP':'up','同导演':'director','相同地点':'place'})[label]
+   const subject=id=>typeof id==='number'?'r'+id:id
+   metric('trial',ok?'right':'wrong',{lhs:subject(a),rhs:subject(b),relation:key(choices[valid[0]]),choice:key(title),answers:valid.map(j=>key(choices[j])).join(','),options:choices.map(key).join(',')})
    points+=Number(ok)
    streak=ok?streak+1:0
    $('#score').textContent=streak+' 连对'
@@ -59,6 +64,7 @@ function draw(){
    const last=round===quiz.length-1
    $('#result').innerHTML='<b>'+(ok?'答对了！':'答案是 ')+valid.map(i=>choices[i]).join('、')+'</b><br>'+note+'<br><button id="next">'+(last?'答对 '+points+' 题 · 再来一次':'下一题 →')+'</button>'
    $('#next').onclick=()=>{
+    metric('click',last?'restart':'next')
     if(last){round=points=streak=0;$('#score').textContent='0 连对'}
     else round++
     draw()
@@ -85,7 +91,8 @@ for(const [name,x,y,story] of pins){
  pin.textContent=name
  pin.style.left=x/38.4+'%'
  pin.style.top=y/24+'%'
- pin.onclick=()=>{
+ pin.onclick=e=>{
+  if(e.isTrusted)metric('click','pin',{n:pins.findIndex(p=>p[0]===name)+1})
   for(const el of stage.querySelectorAll('button'))el.setAttribute('aria-pressed',String(pin===el))
   $('.story').innerHTML='<b>'+name+'</b>'+story
  }
@@ -105,7 +112,7 @@ function zoom(f){
  const n=Math.max(1,Math.min(4,z*f)),w=map.clientWidth/2,h=map.clientHeight/2
  x=w-(w-x)*n/z;y=h-(h-y)*n/z;z=n;paint()
 }
-document.querySelectorAll('.tools button').forEach((el,i)=>el.onclick=()=>zoom([1/1.5,1.5,0][i]))
+document.querySelectorAll('.tools button').forEach((el,i)=>el.onclick=()=>{metric('click',['out','in','reset'][i]);zoom([1/1.5,1.5,0][i])})
 map.onpointerdown=e=>{
  if(z<=1||e.target.closest('button'))return
  map.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]
