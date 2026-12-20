@@ -4,12 +4,12 @@
   <strong>我给 1,328 部番剧、5,272 位角色，建了一张有 40,076 条联系的关系网。</strong>
 </p>
 <p align="center">
-  <a href="#先猜三题">先猜三题</a>　·　<a href="#关系网">查看关系网</a>　·　<a href="#怎么玩">游戏画面</a>　·　<a href="#试用与反馈">版本与反馈</a>
+  <a href="https://iqichen.github.io/AniLink/">官网与试玩</a>　·　<a href="https://github.com/iqichen/AniLink/releases/download/v1.0.0/AniLink-1.0.0.apk">下载 Android 版</a>　·　<a href="#先猜三题">先猜三题</a>　·　<a href="#关系网">查看关系网</a>　·　<a href="#怎么玩">游戏画面</a>　·　<a href="#试用与反馈">版本与反馈</a>
 </p>
 
 抽到阿尼亚和芙莉莲，你会想到什么？一个能读心，一个会魔法。闭上眼睛听听日语原声，你能听出她们由同一位声优配音吗？
 
-**AniLink** 是一款 Android 动漫猜题游戏。每次抽两张卡，从四个选项里找出它们的联系。遇到多解题，选中一个就算答对。Android 版暂未开放下载，可以先在这里试三题。
+**AniLink** 是一款 Android 动漫猜题游戏。每次抽两张卡，从四个选项里找出它们的联系。遇到多解题，选中一个就算答对。[Android 1.0.0 已发布](https://github.com/iqichen/AniLink/releases/tag/v1.0.0)。
 
 ## 先猜三题
 
